@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Prácticas · Prototipo Funcional</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <!-- Sidebar / navegación entre pestañas -->
+      <div class="sidebar">
+        <div class="brand">Facultad Digital</div>
+        <div class="brand-sub">Prácticas Preprofesionales</div>
+        <div class="tabs">
+          <button
+            class="tab-btn active"
+            data-view="estudiante"
+            id="tabEstudiante"
+          >
+            Mi Trámite
+          </button>
+          <button class="tab-btn" data-view="comision" id="tabComision">
+            Bandeja (Comisión)
+          </button>
+        </div>
+      </div>
+
+      <div class="main">
+        <!-- ============ RETO A: Pantalla del Estudiante ============ -->
+        <section id="viewEstudiante" class="view active">
+          <div class="eyebrow">EXPEDIENTE N.° 2026-0148</div>
+          <h1>Mi Trámite de Sustentación</h1>
+          <div class="subtitle">
+            Aquí puedes ver en qué etapa está tu expediente, sin necesidad de
+            acercarte a la facultad.
+          </div>
+
+          <div class="stepper-card">
+            <div class="stepper-label">Línea de tiempo</div>
+            <div class="stepper" id="stepperContainer"></div>
+          </div>
+
+          <div class="alert-banner">
+            <div class="alert-icon">!</div>
+            <div class="alert-body">
+              <div class="alert-title">Tu expediente fue observado</div>
+              <div class="alert-text">
+                La comisión encontró correcciones pendientes. Tienes un plazo
+                máximo de días hábiles para subsanarlas y volver a subir tu
+                documento.
+              </div>
+            </div>
+            <div class="alert-countdown">
+              <div class="countdown-num" id="countdownNum">3</div>
+              <div class="countdown-label">días hábiles</div>
+            </div>
+            <button class="btn-amber" id="btnVerObservaciones">
+              Ver observaciones
+            </button>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-card">
+              <div class="detail-label">Estado actual</div>
+              <span class="badge">Observado · Comisión Evaluadora</span>
+            </div>
+            <div class="detail-card">
+              <div class="detail-label">Docente evaluador</div>
+              <div class="detail-value" id="docenteNombre"></div>
+            </div>
+            <div class="detail-card">
+              <div class="detail-label">Corrección solicitada</div>
+              <div class="detail-value small" id="correccionTexto"></div>
+            </div>
+            <div class="detail-card">
+              <div class="detail-label">Fecha límite de subsanación</div>
+              <div class="detail-value" id="fechaLimite"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ RETO B: Bandeja de la Comisión ============ -->
+        <section id="viewComision" class="view">
+          <div class="topbar">
+            <div>
+              <div class="eyebrow">MG. ROSA FERNÁNDEZ QUISPE</div>
+              <h1>Bandeja de Expedientes</h1>
+            </div>
+            <div class="stats">
+              <div class="stat-chip">
+                <div class="stat-num urgent" id="statUrgentes">–</div>
+                <div class="stat-label">Urgentes</div>
+              </div>
+              <div class="stat-chip">
+                <div class="stat-num" id="statAsignados">–</div>
+                <div class="stat-label">Asignados</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-card">
+            <div class="grid-header">
+              <div>Expediente</div>
+              <div>Estudiante</div>
+              <div>Título de investigación</div>
+              <div>Días restantes</div>
+              <div>Acción</div>
+            </div>
+            <div id="gridBody">
+              <!-- filas o skeleton se inyectan por JS -->
+            </div>
+          </div>
+
+          <div class="legend">
+            <span
+              ><span class="dot" style="background: var(--danger)"></span>≤ 2
+              días — límite legal en riesgo (15 hábiles)</span
+            >
+            <span
+              ><span class="dot" style="background: var(--amber)"></span>≤ 5
+              días — atención próxima</span
+            >
+            <span
+              ><span class="dot" style="background: var(--teal)"></span>Dentro
+              de plazo</span
+            >
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ Modal: Dictamen Rápido ============ -->
+    <div class="modal-backdrop" id="modalDictamen">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="close-x" id="btnCerrarModal">✕</button>
+          <div class="panel-eyebrow" id="modalEyebrow">DICTAMEN RÁPIDO</div>
+          <div class="panel-title">Emitir dictamen</div>
+          <div class="panel-sub">Sin salir de la bandeja principal</div>
+        </div>
+
+        <div class="panel-body">
+          <div class="expediente-summary" id="modalResumen"></div>
+
+          <div class="field-label">Resultado de la evaluación</div>
+          <div class="toggle-row">
+            <button type="button" class="toggle-btn" data-value="aprobado">
+              <span class="icon">✓</span>Aprobado
+            </button>
+            <button type="button" class="toggle-btn" data-value="observado">
+              <span class="icon">!</span>Observado
+            </button>
+          </div>
+          <div class="field-error" id="errorResultado"></div>
+
+          <div class="subfield" id="subfieldAprobado">
+            <div class="subfield-label">Nota final</div>
+            <input
+              type="number"
+              class="nota-input"
+              id="inputNota"
+              placeholder="0"
+              min="0"
+              max="20"
+            />
+            <div class="nota-scale">Escala vigesimal (0–20)</div>
+            <div class="field-error" id="errorNota"></div>
+          </div>
+
+          <div class="subfield" id="subfieldObservado">
+            <div class="subfield-label">Corrección solicitada</div>
+            <textarea
+              class="obs-textarea"
+              id="inputObservacion"
+              placeholder="Describe qué debe corregir el estudiante..."
+            ></textarea>
+            <div class="field-error" id="errorObservacion"></div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <button class="btn-cancel" id="btnCancelarModal">Cancelar</button>
+          <button class="btn-confirm" id="btnConfirmarDictamen">
+            <span class="spinner" id="confirmSpinner"></span>
+            <span id="confirmLabel">Confirmar dictamen</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Modal: Ver observaciones (Reto A) ============ -->
+    <div class="modal-backdrop" id="modalObservaciones">
+      <div class="panel">
+        <div class="panel-header">
+          <button class="close-x" id="btnCerrarObs">✕</button>
+          <div class="panel-eyebrow">EXPEDIENTE N.° 2026-0148</div>
+          <div class="panel-title">Detalle de la observación</div>
+        </div>
+        <div class="panel-body">
+          <div class="expediente-summary">
+            <div class="es-row">
+              <span class="es-label">Docente</span
+              ><span class="es-value" id="obsDocente"></span>
+            </div>
+            <div class="es-row">
+              <span class="es-label">Fecha límite</span
+              ><span class="es-value" id="obsFecha"></span>
+            </div>
+          </div>
+          <div class="field-label">Corrección solicitada</div>
+          <p
+            style="font-size: 13.5px; line-height: 1.6; color: var(--ink)"
+            id="obsTexto"
+          ></p>
+        </div>
+        <div class="panel-footer">
+          <button class="btn-confirm" style="flex: 1" id="btnEntendido">
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Toast ============ -->
+    <div class="toast" id="toast">
+      <span class="tick">✓</span>
+      <span id="toastText">Dictamen guardado correctamente</span>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/validation.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
